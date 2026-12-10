@@ -17,6 +17,23 @@ export default function KnowledgeGraph() {
     link => visibleIds.has(link.source.id || link.source) && visibleIds.has(link.target.id || link.target)
   );
 
+  // Neighbours of the selected node, used to dim unrelated nodes and links
+  const getId = end => (typeof end === "object" ? end.id : end);
+  const neighborIds = selectedNode
+    ? new Set(
+        knowledgeGraph.links.flatMap(link => {
+          const s = getId(link.source);
+          const t = getId(link.target);
+          if (s === selectedNode.id) return [t];
+          if (t === selectedNode.id) return [s];
+          return [];
+        })
+      )
+    : null;
+  const isDimmed = node => neighborIds !== null && node.id !== selectedNode.id && !neighborIds.has(node.id);
+  // Person and Company nodes always show their label; others show it when zoomed in or highlighted
+  const alwaysLabelled = type => type === "Person" || type === "Company";
+
   const focusNode = node => {
     setSelectedNode(node);
     graphRef.current?.centerAt(node.x, node.y, 600);
@@ -45,7 +62,7 @@ export default function KnowledgeGraph() {
 
             <div className="flex items-center gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
               <span className="text-xl">✨</span>
-              Semantic leyer
+              Semantic layer
             </div>
           </div>
         </section>
@@ -75,7 +92,13 @@ export default function KnowledgeGraph() {
               nodeLabel={node => `${node.label} (${node.type})`}
               nodeColor={node => nodeColors[node.type] || "#94a3b8"}
               nodeVal={node => node.type === "Person" ? 11 : 5}
-              linkColor={() => "rgba(148, 163, 184, 0.35)"}
+              dagMode="radialout"
+              dagLevelDistance={110}
+              linkColor={link => {
+                if (!selectedNode) return "rgba(148, 163, 184, 0.35)";
+                const touches = getId(link.source) === selectedNode.id || getId(link.target) === selectedNode.id;
+                return touches ? "rgba(148, 163, 184, 0.8)" : "rgba(148, 163, 184, 0.05)";
+              }}
               linkDirectionalArrowLength={3}
               linkDirectionalArrowRelPos={1}
               linkLabel={link => link.type}
@@ -83,17 +106,20 @@ export default function KnowledgeGraph() {
               nodeCanvasObject={(node, ctx, globalScale) => {
                 const label = node.label;
                 const fontSize = Math.max(10 / globalScale, 2.5);
+                const isSelected = node === selectedNode || (selectedNode && node.id === selectedNode.id);
+                ctx.globalAlpha = isDimmed(node) ? 0.15 : 1;
                 ctx.font = `${fontSize}px sans-serif`;
                 ctx.fillStyle = nodeColors[node.type] || "#94a3b8";
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, node.type === "Person" ? 7 : 4.5, 0, 2 * Math.PI, false);
                 ctx.fill();
-                if (globalScale > 1.1 || node === selectedNode) {
+                if (alwaysLabelled(node.type) || globalScale > 1.1 || isSelected || (neighborIds && neighborIds.has(node.id))) {
                   ctx.textAlign = "center";
                   ctx.textBaseline = "middle";
                   ctx.fillStyle = "#e2e8f0";
                   ctx.fillText(label, node.x, node.y + 12);
                 }
+                ctx.globalAlpha = 1;
               }}
             />
             <div className="pointer-events-none absolute bottom-4 left-4 text-xs text-slate-500">
