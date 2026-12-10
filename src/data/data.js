@@ -40,12 +40,12 @@ export const experience = [
     role: "Senior Product Manager / Portfolio Manager",
     period: "Dec 2025 – Present",
     description: [
-      "Lead Product Management for Takeda’s enterprise Knowledge Graph and Agentic AI platform, defining product vision, strategy, roadmap and operating model across Manufacturing, Quality and Supply Chain, with a roadmap extending to 7+ business domains",
-      "Own product strategy and end-to-end lifecycle, translating business use cases into prioritized capabilities across Knowledge Graphs, Graph RAG, LLMs and agentic AI, from discovery and architecture through MVP delivery.",
-      "Reframed the Knowledge Graph initiative from architecture-led implementation to a structured POC → MVP strategy, identifying gaps in ontology ownership, relationships, lineage and governance, and reducing downstream implementation risk.",
-      "Shaped and prioritized AI use cases across Manufacturing, Quality and Supply Chain, translating business needs into actionable product requirements and connecting them to opportunities such as deviation management, CAPA effectiveness, risk detection and batch genealogy.",
-      "Lead Technology Demand and Portfolio Management, shaping and prioritizing strategic initiatives based on business value, strategic alignment, risk, dependencies, feasibility and organizational capacity, ensuring investment decisions are aligned with enterprise priorities.",
-      "Established a standardized demand governance framework spanning problem definition, prioritization, funding, architecture review and delivery, improving portfolio transparency, demand quality and decision-making while reducing rework and enabling stronger alignment between business needs and technology investments."
+      "Lead Product Management for Takeda’s enterprise Knowledge Graph and Agentic AI platform, defining product vision, strategy and roadmap across Manufacturing, Quality and Supply Chain, with expansion to 7+ business domains.",
+      "Own the lifecycle of Knowledge Graphs, Graph RAG, LLMs and Agentic AI, translating business needs into prioritized capabilities and use cases, from discovery and architecture through MVP delivery.",
+      "Lead Product Management for APDS 3.0 (Automated Plasma Disposition System) Data Products, modernizing a GxP-regulated operational platform managing the plasma lifecycle across three manufacturing sites.",
+      "Establish a reusable L0–L1–L2 Data Products ecosystem, encompassing 5 L1 Data Products and approximately 22 shared analytical dimensions, supported by Lakeflow Connect and Change Data Capture (CDC).",
+      "Lead global reporting modernization, evolving APDS reporting and Power BI capabilities, while coordinating business requirements, downstream application teams, UAT and GxP validation preparation.",
+      "Lead Technology Demand and Portfolio Management, driving strategic demand intake, prioritization, funding allocation and portfolio governance, enabling leadership to assess initiatives based on business value, strategic alignment, investment requirements and delivery feasibility."
     ],
   },
   {

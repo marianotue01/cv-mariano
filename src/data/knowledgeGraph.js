@@ -5,7 +5,7 @@ const nodes = [
   { id: "jpmorgan", label: "J.P. Morgan", type: "Company", description: "Product management from 2021 to 2022." },
   { id: "exxonmobil", label: "ExxonMobil", type: "Company", description: "Product and Agile leadership from 2008 to 2021." },
   { id: "ibm", label: "IBM", type: "Company", description: "Systems leadership and technical writing from 2004 to 2008." },
-  { id: "role-takeda-senior-product-portfolio", label: "Senior Product Manager", type: "Role", description: "Role at Takeda Pharmaceuticals since Dec 2025; portfolio ownership and product leadership." },
+  { id: "role-takeda-senior-product-portfolio", label: "Senior Product Manager", type: "Role", description: "Role at Takeda Pharmaceuticals since Dec 2025; leads the Knowledge Graph and Agentic AI platform, APDS 3.0 data products, reporting modernization and technology portfolio management." },
   { id: "role-ey-senior-product-people", label: "Senior Product Manager", type: "Role", description: "Role at EY Poland from Sept 2022 to Nov 2025; people management responsibilities included." },
   { id: "role-jpmorgan-senior-product-people", label: "Senior Product Manager", type: "Role", description: "Role at J.P. Morgan from July 2021 to Aug 2022; product leadership with team oversight." },
   { id: "role-exxonmobil-senior-product", label: "Senior Product Manager", type: "Role", description: "Role at ExxonMobil from Apr 2013 to June 2021." },

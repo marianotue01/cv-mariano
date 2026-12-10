@@ -21,7 +21,7 @@ import { FaBriefcase, FaUniversity, FaCloud } from "react-icons/fa";
 // Timeline data: experience and certifications
 // -------------------------------------------------
 const experienceData = [
-  { title: "Senior Product Leader", company: "Takeda - Slovakia", date: "2025-Today", icon: <FaBriefcase />, type: "job" },
+  { title: "Senior Product Manager / Portfolio Manager", company: "Takeda - Slovakia", date: "2025-Today", icon: <FaBriefcase />, type: "job" },
   { title: "Certified SAFe® 6 PO/PdM", company: "Scaled Agile", date: "2024", icon: <FaUniversity />, type: "cert" },
   { title: "Senior Product Manager", company: "EY - Poland", date: "2022-2025", icon: <FaBriefcase />, type: "job" },
   { title: "Certified Scrum PO (CSPO)", company: "Scrum Alliance", date: "2022", icon: <FaUniversity />, type: "cert" },
