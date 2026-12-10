@@ -4,37 +4,27 @@ import { knowledgeGraph, nodeColors } from "../data/knowledgeGraph";
 
 const graphHeight = 680;
 
-// Horizontal position of each type, so the graph reads left to right:
-// Skills <- Roles -> Companies <- Projects -> Technologies
+// Columns read left to right: Skills <- Roles -> Companies <- Projects -> Technologies
 const columnX = { Skill: -360, Role: -180, Company: 0, Project: 180, Technology: 360 };
+const rowHeight = 42;
 
-// Custom d3 force that pulls each node towards its type's column
-function columnForce(strength) {
-  let nodes = [];
-  const force = alpha => {
-    for (const node of nodes) {
-      const x = columnX[node.type];
-      if (x !== undefined) node.vx += (x - node.x) * strength * alpha;
-      node.vy += (0 - node.y) * 0.03 * alpha;
-    }
-  };
-  force.initialize = newNodes => { nodes = newNodes; };
-  return force;
-}
+// Fix every node in place: column from its type, row from its `row` value.
+// Fixed positions mean links are drawn between neighbouring rows and never cross.
+knowledgeGraph.nodes.forEach(node => {
+  node.fx = columnX[node.type];
+  node.fy = node.row * rowHeight;
+});
 
 export default function KnowledgeGraph() {
   const graphRef = useRef();
   const [selectedNode, setSelectedNode] = useState(null);
   const [activeType, setActiveType] = useState("All");
 
+  // Fit the whole graph in view, again when the filter changes
   useEffect(() => {
-    const fg = graphRef.current;
-    if (!fg) return;
-    fg.d3Force("column", columnForce(0.15));
-    fg.d3Force("charge").strength(-140);
-    fg.d3Force("link").distance(70);
-    fg.d3ReheatSimulation();
-  }, []);
+    const timer = setTimeout(() => graphRef.current?.zoomToFit(400, 40), 300);
+    return () => clearTimeout(timer);
+  }, [activeType]);
 
   const visibleNodes = activeType === "All"
     ? knowledgeGraph.nodes
@@ -146,7 +136,7 @@ export default function KnowledgeGraph() {
               }}
             />
             <div className="pointer-events-none absolute bottom-4 left-4 text-xs text-slate-500">
-              Drag nodes to rearrange · scroll to zoom · click a node for details
+              Scroll to zoom · drag to pan · click a node for details
             </div>
           </div>
         </section>
