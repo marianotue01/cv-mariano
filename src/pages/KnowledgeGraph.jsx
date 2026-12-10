@@ -1,13 +1,40 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
 import { knowledgeGraph, nodeColors } from "../data/knowledgeGraph";
 
 const graphHeight = 680;
 
+// Horizontal position of each type, so the graph reads left to right:
+// Skills <- Roles -> Companies <- Projects -> Technologies
+const columnX = { Skill: -360, Role: -180, Company: 0, Project: 180, Technology: 360 };
+
+// Custom d3 force that pulls each node towards its type's column
+function columnForce(strength) {
+  let nodes = [];
+  const force = alpha => {
+    for (const node of nodes) {
+      const x = columnX[node.type];
+      if (x !== undefined) node.vx += (x - node.x) * strength * alpha;
+      node.vy += (0 - node.y) * 0.03 * alpha;
+    }
+  };
+  force.initialize = newNodes => { nodes = newNodes; };
+  return force;
+}
+
 export default function KnowledgeGraph() {
   const graphRef = useRef();
   const [selectedNode, setSelectedNode] = useState(null);
   const [activeType, setActiveType] = useState("All");
+
+  useEffect(() => {
+    const fg = graphRef.current;
+    if (!fg) return;
+    fg.d3Force("column", columnForce(0.15));
+    fg.d3Force("charge").strength(-140);
+    fg.d3Force("link").distance(70);
+    fg.d3ReheatSimulation();
+  }, []);
 
   const visibleNodes = activeType === "All"
     ? knowledgeGraph.nodes
@@ -31,8 +58,8 @@ export default function KnowledgeGraph() {
       )
     : null;
   const isDimmed = node => neighborIds !== null && node.id !== selectedNode.id && !neighborIds.has(node.id);
-  // Person and Company nodes always show their label; others show it when zoomed in or highlighted
-  const alwaysLabelled = type => type === "Person" || type === "Company";
+  // Companies, technologies and skills always show their label; others show it when zoomed in or highlighted
+  const alwaysLabelled = type => type === "Company" || type === "Technology" || type === "Skill";
 
   const focusNode = node => {
     setSelectedNode(node);
@@ -56,7 +83,7 @@ export default function KnowledgeGraph() {
                 <img src="/kg.png" alt="" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
               </h1>
               <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
-                Explore companies, projects, technologies, skills and domains connected to Mariano's career.
+                Companies, roles, projects, technologies and skills from Mariano's career, and how they connect. Click a node to see what it links to.
               </p>
             </div>
 
@@ -91,16 +118,12 @@ export default function KnowledgeGraph() {
               backgroundColor="#08131d"
               nodeLabel={node => `${node.label} (${node.type})`}
               nodeColor={node => nodeColors[node.type] || "#94a3b8"}
-              nodeVal={node => node.type === "Person" ? 11 : 5}
-              dagMode="radialout"
-              dagLevelDistance={110}
+              nodeVal={node => node.type === "Company" ? 11 : 5}
               linkColor={link => {
                 if (!selectedNode) return "rgba(148, 163, 184, 0.35)";
                 const touches = getId(link.source) === selectedNode.id || getId(link.target) === selectedNode.id;
                 return touches ? "rgba(148, 163, 184, 0.8)" : "rgba(148, 163, 184, 0.05)";
               }}
-              linkDirectionalArrowLength={3}
-              linkDirectionalArrowRelPos={1}
               linkLabel={link => link.type}
               onNodeClick={focusNode}
               nodeCanvasObject={(node, ctx, globalScale) => {
@@ -111,7 +134,7 @@ export default function KnowledgeGraph() {
                 ctx.font = `${fontSize}px sans-serif`;
                 ctx.fillStyle = nodeColors[node.type] || "#94a3b8";
                 ctx.beginPath();
-                ctx.arc(node.x, node.y, node.type === "Person" ? 7 : 4.5, 0, 2 * Math.PI, false);
+                ctx.arc(node.x, node.y, node.type === "Company" ? 7 : 4.5, 0, 2 * Math.PI, false);
                 ctx.fill();
                 if (alwaysLabelled(node.type) || globalScale > 1.1 || isSelected || (neighborIds && neighborIds.has(node.id))) {
                   ctx.textAlign = "center";
