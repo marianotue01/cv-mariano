@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ForceGraph2D from "react-force-graph-2d";
 import { createGraphData, knowledgeGraph, nodeColors } from "../data/knowledgeGraph";
+import BackButton from "../components/BackButton";
 
 const getGraphHeight = () => typeof window === "undefined"
   ? 500
@@ -291,12 +292,15 @@ function CareerGraph() {
 
 export default function KnowledgeGraph() {
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-6 text-slate-100 md:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-slate-950 text-slate-100">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <section className="mb-6 overflow-hidden rounded-[32px] border border-white/10 bg-white/5 p-6 shadow-[0_20px_80px_rgba(15,23,42,0.7)] backdrop-blur-xl sm:p-8 lg:p-10">
-          <div className="mb-6 flex items-center gap-3 text-sm uppercase tracking-[0.22em] text-cyan-300">
-            <span className="h-px w-10 bg-cyan-400" />
-            Knowledge Graph PoC
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-sm uppercase tracking-[0.22em] text-cyan-300">
+              <span className="h-px w-10 bg-cyan-400" />
+              Knowledge Graph PoC
+            </div>
+            <BackButton />
           </div>
           <h1 className="flex items-center gap-3 text-4xl font-black tracking-tight text-white sm:text-5xl">
             <span>Mariano's professional graph</span>

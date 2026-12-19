@@ -4,9 +4,9 @@ File: Amplitude.jsx
 Summary:
 - Input: User navigates to the Amplitude page.
 - Process:
-  1. Uses React Router's `useNavigate` to allow backward navigation.
+  1. Uses the shared Back button for backward navigation.
   2. Renders a full-page container with padding, background, and font styling.
-  3. Adds a fixed "Back" button in the top-right corner that navigates to the previous page when clicked.
+  3. Places the "Back" button in the header to navigate to the previous page.
   4. Displays a page title for the Amplitude dashboard.
   5. Embeds an Amplitude analytics dashboard via an iframe.
 - Output: Shows the Amplitude dashboard in a full-page layout with a floating back button for navigation.
@@ -14,6 +14,7 @@ Summary:
 */
 
 import React from "react";
+import BackButton from "../components/BackButton";
 
 const metrics = [
   { label: "Portfolio views", value: "8.4K", tone: "cyan" },
@@ -32,11 +33,12 @@ export default function Amplitude() {
 
       <main className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-8 overflow-hidden rounded-[32px] border border-white/10 bg-white/5 p-6 shadow-[0_20px_80px_rgba(15,23,42,0.7)] backdrop-blur-xl sm:p-8 lg:p-10">
-          <div className="mb-6 flex items-center justify-between gap-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium uppercase tracking-[0.22em] text-cyan-300">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-sm uppercase tracking-[0.22em] text-cyan-300">
+              <span className="h-px w-10 bg-cyan-400" />
               Product intelligence
             </div>
+            <BackButton />
           </div>
 
           <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
@@ -48,11 +50,6 @@ export default function Amplitude() {
               <p className="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
                 Explore the product signals behind the work, from adoption and engagement to the moments that shape the roadmap.
               </p>
-            </div>
-
-            <div className="flex items-center gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-500/10 px-4 py-3 text-sm text-cyan-100">
-              <span className="flex h-2.5 w-2.5 rounded-full bg-cyan-400" aria-hidden="true" />
-              Amplitude dashboard
             </div>
           </div>
         </header>

@@ -2,6 +2,9 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import KnowledgeGraph from "./KnowledgeGraph";
 
+const mockNavigate = jest.fn();
+jest.mock("react-router-dom", () => ({ useNavigate: () => mockNavigate }), { virtual: true });
+
 jest.mock("react-force-graph-2d", () => {
   const React = require("react");
   return React.forwardRef((props, ref) => {
@@ -89,5 +92,14 @@ describe("knowledge graph details", () => {
 
     expect(Number(graph.dataset.height)).toBeLessThan(desktopHeight);
     expect(Number(graph.dataset.height)).toBeLessThan(window.innerHeight);
+  });
+
+  test("places Back in the upper card and returns to the previous page", () => {
+    const header = container.querySelector("main section");
+    const button = Array.from(header.querySelectorAll("button")).find(item => item.textContent.includes("Back"));
+
+    expect(button).toBeDefined();
+    act(() => button.click());
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 });

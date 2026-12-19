@@ -4,9 +4,9 @@ File: Hats.jsx
 Summary:
 - Input: User navigates to the "Hats" page.
 - Process:
-  1. Uses React Router's `useNavigate` for backward navigation.
+  1. Uses the shared Back button for backward navigation.
   2. Renders a full-page container with padding, background, font styling, and readable line spacing.
-  3. Adds a floating "Back" button to navigate to the previous page.
+  3. Places the "Back" button in the header to navigate to the previous page.
   4. Displays the main page title explaining the "Three Hats" concept.
   5. Renders multiple content sections representing different roles/tasks:
      - Roadmap
@@ -22,6 +22,7 @@ Summary:
 */
 
 import React from "react";
+import BackButton from "../components/BackButton";
 
 const sections = [
   {
@@ -109,9 +110,12 @@ const ThreeHatsPage = () => {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <section className="mb-10 overflow-hidden rounded-[32px] border border-white/10 bg-white/5 p-6 shadow-[0_20px_80px_rgba(15,23,42,0.7)] backdrop-blur-xl sm:p-8 lg:p-10">
-          <div className="mb-6 flex items-center gap-3 text-sm uppercase tracking-[0.22em] text-cyan-300">
-            <span className="h-px w-10 bg-cyan-400" />
-            How I work
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3 text-sm uppercase tracking-[0.22em] text-cyan-300">
+              <span className="h-px w-10 bg-cyan-400" />
+              How I work
+            </div>
+            <BackButton />
           </div>
 
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
