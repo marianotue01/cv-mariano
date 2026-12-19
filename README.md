@@ -128,7 +128,7 @@ Errors return `{ "error": "..." }` with status `400` (missing fields), `405` (wr
 - **Home** – Professional profile with AI-generated summary, core competencies, experience, certifications, education and languages, with keyword highlighting.
 - **AI ChatBot** – Floating, minimizable chat that answers questions about my career; the system prompt is generated from the CV data itself.
 - **Experience timeline** – Vertical timeline with company logos.
-- **Knowledge Graph** – Interactive force-directed graph of companies, roles, projects, technologies, skills, domains and languages, filterable by node type with click-to-focus.
+- **Knowledge Graph** – One interactive force-directed graph of companies, roles, projects, technologies and skills. Connections and company names stay visible, while other labels appear when zoomed in. Nodes remain draggable, disconnected groups are kept close without adding relationships, and selecting a node reveals its details below the graph.
 - **Three Hats** – Breakdown of the product owner role: roadmap, customer facing, day to day, deliverables, application & product owner, agile coach.
 - **Amplitude dashboard** – Embedded product-analytics view with KPI tiles.
 - **Audio introduction** – Short spoken presentation.

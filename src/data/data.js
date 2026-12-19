@@ -15,7 +15,7 @@ Summary:
 // About section
 // Description: A detailed narrative summary of Mariano's professional background, skills, and personal details.
 export const about = `Senior Product Leader with 25+ years of experience leading enterprise portfolios, defining product strategy, and delivering AI-enabled platforms across Healthcare, Financial Services, Energy, and Consulting. Proven track record of translating business strategy into scalable products by leading global cross-functional teams and complex digital transformation initiatives. Recent work focuses on Portfolio Management, Knowledge Graphs, Graph RAG, Enterprise AI, data platforms, and LLM-powered solutions. Strong expertise in Product Strategy, Data Governance, Enterprise Architecture, and stakeholder management, with a consistent focus on delivering measurable business outcomes through innovation, data, and technology. Based in Slovakia. Open to relocation.
-Italian passport. Based in Poland but willing to relocate.
+Italian passport. Based in Europe but willing to relocate.
 Born in Argentina, holds dual citizenship (Italian and Argentinian), and is a Systems Engineer.
 As of 2025, he is 46 years old.`;
 
