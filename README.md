@@ -62,7 +62,8 @@ cv-mariano/
 │     └─ .env.local             # OPENROUTER_API_KEY (not committed)
 │
 └─ api/
-   └─ chat.js                   # Vercel serverless function (production API)
+   ├─ chat.js                   # Vercel chat function
+   └─ analytics.js              # Shared local/Vercel analytics endpoint
 ```
 
 ## ⚡ Local setup
@@ -86,7 +87,11 @@ Create `src/backend/.env.local` with your OpenRouter key:
 
 ```bash
 OPENROUTER_API_KEY=your_key_here
+AMPLITUDE_API_KEY=your_amplitude_api_key
+AMPLITUDE_SECRET_KEY=your_amplitude_secret_key
 ```
+
+The Amplitude credentials are used server-side for the country card; never expose the secret in frontend code. The card queries the saved country chart in the project's EU region using its configured date range. The session card links to the original chart's displayed average.
 
 ### 3. Run the app and API
 
@@ -123,6 +128,8 @@ Both `api/chat.js` (Vercel) and `src/backend/server.js` (local) expose the same 
 
 Errors return `{ "error": "..." }` with status `400` (missing fields), `405` (wrong method) or `500` (missing API key / upstream failure). The local backend also exposes `GET /health`.
 
+**`GET /api/analytics`** returns `countries` from the saved Amplitude country chart, with successful responses cached for five minutes.
+
 ## 🎨 Features
 
 - **Home** – Professional profile with AI-generated summary, core competencies, experience, certifications, education and languages, with keyword highlighting.
@@ -135,6 +142,6 @@ Errors return `{ "error": "..." }` with status `400` (missing fields), `405` (wr
 
 ## 🌍 Deployment
 
-Deployed o n **Vercel**. Set `OPENROUTER_API_KEY` as an environment variable in the Vercel project so `api/chat.js` can reach OpenRouter — the key is never exposed to the browser.
+Deployed on **Vercel**. Set `OPENROUTER_API_KEY`, `AMPLITUDE_API_KEY`, and `AMPLITUDE_SECRET_KEY` as server-side environment variables in the Vercel project. The secret keys are never exposed to the browser.
 
 👉 [cv-mariano.vercel.app](https://cv-mariano.vercel.app)

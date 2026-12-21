@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import analytics from "../../api/analytics.js";
 
 dotenv.config({ path: ".env.local" });
 dotenv.config({ path: ".env" });
@@ -14,6 +15,8 @@ app.use(express.json());
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.all("/api/analytics", analytics);
 
 app.post("/api/chat", async (req, res) => {
   const { question, systemPrompt } = req.body || {};
