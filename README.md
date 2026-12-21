@@ -91,7 +91,9 @@ AMPLITUDE_API_KEY=your_amplitude_api_key
 AMPLITUDE_SECRET_KEY=your_amplitude_secret_key
 ```
 
-The Amplitude credentials are used server-side for the country card; never expose the secret in frontend code. The card queries the saved country chart in the project's EU region using its configured date range. The session card links to the original chart's displayed average.
+The Amplitude credentials are used server-side for the analytics cards; never expose the secret in frontend code. The cards query the saved country and session charts in the project's EU region using their configured date ranges. The session card averages daily values over completed days, matching the chart's average-values summary; the chart and card may refresh at different times.
+
+The device card counts unique active users this calendar year (UTC) by Amplitude's device type: Windows, Mac and Linux are grouped as computers; iPhone, iPad and Android as mobile/tablet; remaining types as other/unknown. Computers include desktops and Android may include tablets. A user can appear in more than one group.
 
 ### 3. Run the app and API
 
@@ -128,7 +130,7 @@ Both `api/chat.js` (Vercel) and `src/backend/server.js` (local) expose the same 
 
 Errors return `{ "error": "..." }` with status `400` (missing fields), `405` (wrong method) or `500` (missing API key / upstream failure). The local backend also exposes `GET /health`.
 
-**`GET /api/analytics`** returns `countries` from the saved Amplitude country chart, with successful responses cached for five minutes.
+**`GET /api/analytics`** returns `countries`, `averageSessionSeconds`, and grouped `devices` counts from Amplitude, with successful responses cached for five minutes. The session average is `null` if there are no completed days.
 
 ## 🎨 Features
 

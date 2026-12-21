@@ -1,10 +1,10 @@
 /*
 ==================================================
 File: analytics.js
-Summary: Returns data from the saved Amplitude country chart.
+Summary: Returns country, session, and device analytics from Amplitude.
 Input: GET /api/analytics and server-side Amplitude credentials.
 Process: Queries the EU Dashboard REST API and caches successful results.
-Output: Users by country.
+Output: Users by country, average daily session length, and device groups.
 ==================================================
 */
 
@@ -14,14 +14,29 @@ let pendingRequest;
 
 async function fetchMetrics(apiKey, secretKey) {
   const authorization = `Basic ${Buffer.from(`${apiKey}:${secretKey}`).toString("base64")}`;
-  const response = await fetch("https://analytics.eu.amplitude.com/api/3/chart/e-y71l5fpu/query", {
-    headers: { Authorization: authorization },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!response.ok) {
-    throw new Error(`Amplitude returned HTTP ${response.status}`);
+  async function query(path, params) {
+    const url = new URL(path, "https://analytics.eu.amplitude.com");
+    if (params) url.search = params;
+    const response = await fetch(url.toString(), {
+      headers: { Authorization: authorization },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      throw new Error(`Amplitude returned HTTP ${response.status}`);
+    }
+    return (await response.json()).data;
   }
-  const countryChart = (await response.json()).data;
+
+  const end = new Date();
+  const dates = {
+    start: `${end.getUTCFullYear()}0101`,
+    end: end.toISOString().slice(0, 10).replace(/-/g, ""),
+  };
+  const [countryChart, sessionChart, deviceChart] = await Promise.all([
+    query("/api/3/chart/e-y71l5fpu/query"),
+    query("/api/3/chart/e-3qyh6s08/query"),
+    query("/api/2/composition", new URLSearchParams({ ...dates, p: "device_type" })),
+  ]);
   const countryNames = countryChart?.xValues;
   const countryCounts = countryChart?.series?.[0];
   if (!Array.isArray(countryNames) || !Array.isArray(countryCounts) || countryNames.length !== countryCounts.length) {
@@ -35,7 +50,58 @@ async function fetchMetrics(apiKey, secretKey) {
     return { country, users };
   });
 
-  return { countries };
+  const sessionDates = sessionChart?.xValues;
+  const values = sessionChart?.series?.[0];
+  if (!Array.isArray(sessionDates) || !Array.isArray(values) || sessionDates.length !== values.length ||
+      values.some((value) => !Number.isFinite(value) || value < 0)) {
+    throw new Error("Amplitude returned invalid session data");
+  }
+  // The chart's summary averages daily values, excluding the incomplete current day.
+  const completeDays = values.slice(0, -1);
+  const averageSessionSeconds = completeDays.length
+    ? completeDays.reduce((sum, value) => sum + value, 0) / completeDays.length
+    : null;
+
+  if (!Array.isArray(deviceChart?.xValues) || deviceChart.xValues.some((value) => typeof value !== "string")) {
+    throw new Error("Amplitude returned invalid device data");
+  }
+  const groups = { computer: [], mobile: [], other: [] };
+  for (const device of deviceChart.xValues) {
+    const name = device.toLowerCase();
+    if (["windows", "mac", "linux"].includes(name)) {
+      groups.computer.push(device);
+    } else if (["apple iphone", "iphone", "apple ipad", "ipad", "android"].includes(name)) {
+      groups.mobile.push(device);
+    } else {
+      groups.other.push(device);
+    }
+  }
+
+  const devices = { computer: 0, mobile: 0, other: 0 };
+  const activeGroups = Object.entries(groups).filter(([, values]) => values.length > 0);
+  if (activeGroups.length) {
+    const params = new URLSearchParams({
+      ...dates,
+      e: JSON.stringify({ event_type: "_active" }),
+      m: "uniques",
+    });
+    for (const [, values] of activeGroups) {
+      params.append("s", JSON.stringify([{ prop: "device_type", op: "is", values }]));
+    }
+    const deviceUsers = await query("/api/2/events/segmentation", params);
+    if (!Array.isArray(deviceUsers?.seriesCollapsed) || deviceUsers.seriesCollapsed.length !== activeGroups.length) {
+      throw new Error("Amplitude returned invalid device counts");
+    }
+    activeGroups.forEach(([group], index) => {
+      const count = deviceUsers.seriesCollapsed[index]?.[0]?.value;
+      if (!Number.isInteger(count) || count < 0) {
+        throw new Error("Amplitude returned invalid device counts");
+      }
+      devices[group] = count;
+    });
+  }
+
+  return { countries, averageSessionSeconds, devices };
 }
 
 async function handler(req, res) {
