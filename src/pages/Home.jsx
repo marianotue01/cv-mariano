@@ -129,7 +129,7 @@ export default function Home() {
               <p className="mt-4 text-lg font-medium text-cyan-100 sm:text-xl">
                 Senior Product Leader <span className="px-1 text-slate-500">|</span> AI &amp; Data Products <span className="px-1 text-slate-500">|</span> Portfolio Management
               </p>
-              <p className="mt-4 text-sm text-slate-300">Europe <span className="px-1 text-slate-600">|</span> mariano.tuero@email.com <span className="px-1 text-slate-600">|</span> +421 918 165 940</p>
+              <p className="mt-4 text-sm text-slate-300">Europe <span className="px-1 text-slate-600">|</span> mariano.tuero@email.com <span className="px-1 text-slate-600">|</span> +421 918 165 940 / +34 657 248 818</p>
             </div>
 
             <nav className="flex flex-wrap gap-3" aria-label="Portfolio sections">
