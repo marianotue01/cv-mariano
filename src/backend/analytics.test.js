@@ -106,3 +106,47 @@ test("returns no average when the only day is incomplete", async () => {
   assert.deepEqual(res.body, { countries: [], averageSessionSeconds: null, devices: { computer: 0, mobile: 0, other: 0 } });
 });
 
+test("retries a rate-limited request without running other queries in parallel", async () => {
+  process.env.AMPLITUDE_API_KEY = "test-key";
+  process.env.AMPLITUDE_SECRET_KEY = "test-secret";
+  let calls = 0;
+  let inFlight = 0;
+  let maxInFlight = 0;
+  globalThis.fetch = async (url) => {
+    calls++;
+    inFlight++;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    inFlight--;
+    if (calls === 1) return { status: 429, headers: { get: () => "0" } };
+    const data = url.includes("e-y71l5fpu")
+      ? { xValues: [], series: [[]] }
+      : url.includes("e-3qyh6s08")
+        ? { xValues: ["2026-01-01"], series: [[100]] }
+        : { xValues: [] };
+    return { ok: true, json: async () => ({ data }) };
+  };
+  const res = response();
+  await handler()({ method: "GET" }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(calls, 4);
+  assert.equal(maxInFlight, 1);
+  assert.match(res.headers["Cache-Control"], /s-maxage=900/);
+});
+
+test("returns a rate-limit error without retrying before Retry-After", async () => {
+  process.env.AMPLITUDE_API_KEY = "test-key";
+  process.env.AMPLITUDE_SECRET_KEY = "test-secret";
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return { status: 429, headers: { get: () => "120" } };
+  };
+  const res = response();
+  await handler()({ method: "GET" }, res);
+  assert.equal(calls, 1);
+  assert.equal(res.statusCode, 503);
+  assert.equal(res.headers["Retry-After"], "120");
+  assert.deepEqual(res.body, { error: "Analytics temporarily rate limited" });
+});
+

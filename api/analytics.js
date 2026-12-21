@@ -12,19 +12,45 @@ let cachedResult;
 let cachedUntil = 0;
 let pendingRequest;
 
+class AmplitudeRateLimitError extends Error {
+  constructor(retryAfter) {
+    super("Amplitude returned HTTP 429");
+    this.retryAfter = retryAfter;
+  }
+}
+
 async function fetchMetrics(apiKey, secretKey) {
   const authorization = `Basic ${Buffer.from(`${apiKey}:${secretKey}`).toString("base64")}`;
   async function query(path, params) {
     const url = new URL(path, "https://analytics.eu.amplitude.com");
     if (params) url.search = params;
-    const response = await fetch(url.toString(), {
-      headers: { Authorization: authorization },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!response.ok) {
-      throw new Error(`Amplitude returned HTTP ${response.status}`);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const response = await fetch(url.toString(), {
+        headers: { Authorization: authorization },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status === 429) {
+        const header = response.headers.get("retry-after");
+        let retryAfter;
+        if (header !== null && /^\d+$/.test(header.trim())) {
+          const seconds = Number(header);
+          if (Number.isSafeInteger(seconds)) retryAfter = seconds;
+        } else if (header) {
+          const time = Date.parse(header);
+          if (Number.isFinite(time)) retryAfter = Math.max(0, Math.ceil((time - Date.now()) / 1000));
+        }
+        if (attempt === 2 || (retryAfter !== undefined && retryAfter > 3)) {
+          throw new AmplitudeRateLimitError(retryAfter);
+        }
+        const wait = retryAfter !== undefined ? retryAfter * 1000 : 500 * (2 ** attempt) + Math.random() * 250;
+        await new Promise((resolve) => setTimeout(resolve, wait));
+        continue;
+      }
+      if (!response.ok) {
+        throw new Error(`Amplitude returned HTTP ${response.status} for ${path}`);
+      }
+      return (await response.json()).data;
     }
-    return (await response.json()).data;
   }
 
   const end = new Date();
@@ -32,11 +58,9 @@ async function fetchMetrics(apiKey, secretKey) {
     start: `${end.getUTCFullYear()}0101`,
     end: end.toISOString().slice(0, 10).replace(/-/g, ""),
   };
-  const [countryChart, sessionChart, deviceChart] = await Promise.all([
-    query("/api/3/chart/e-y71l5fpu/query"),
-    query("/api/3/chart/e-3qyh6s08/query"),
-    query("/api/2/composition", new URLSearchParams({ ...dates, p: "device_type" })),
-  ]);
+  const countryChart = await query("/api/3/chart/e-y71l5fpu/query");
+  const sessionChart = await query("/api/3/chart/e-3qyh6s08/query");
+  const deviceChart = await query("/api/2/composition", new URLSearchParams({ ...dates, p: "device_type" }));
   const countryNames = countryChart?.xValues;
   const countryCounts = countryChart?.series?.[0];
   if (!Array.isArray(countryNames) || !Array.isArray(countryCounts) || countryNames.length !== countryCounts.length) {
@@ -124,12 +148,16 @@ async function handler(req, res) {
         });
       }
       cachedResult = await pendingRequest;
-      cachedUntil = Date.now() + 5 * 60 * 1000;
+      cachedUntil = Date.now() + 15 * 60 * 1000;
     }
-    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300");
+    res.setHeader("Cache-Control", "public, max-age=0, s-maxage=900, stale-while-revalidate=3600");
     return res.status(200).json(cachedResult);
   } catch (error) {
     console.error("Error fetching Amplitude metrics:", error.message);
+    if (error instanceof AmplitudeRateLimitError) {
+      if (error.retryAfter !== undefined) res.setHeader("Retry-After", String(error.retryAfter));
+      return res.status(503).json({ error: "Analytics temporarily rate limited" });
+    }
     return res.status(502).json({ error: "Unable to load analytics" });
   }
 }

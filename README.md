@@ -130,7 +130,7 @@ Both `api/chat.js` (Vercel) and `src/backend/server.js` (local) expose the same 
 
 Errors return `{ "error": "..." }` with status `400` (missing fields), `405` (wrong method) or `500` (missing API key / upstream failure). The local backend also exposes `GET /health`.
 
-**`GET /api/analytics`** returns `countries`, `averageSessionSeconds`, and grouped `devices` counts from Amplitude, with successful responses cached for five minutes. The session average is `null` if there are no completed days.
+**`GET /api/analytics`** returns `countries`, `averageSessionSeconds`, and grouped `devices` counts from Amplitude, with successful responses cached for 15 minutes (and stale responses served while refreshing when supported). The session average is `null` if there are no completed days. Amplitude rate limits return HTTP `503`; a `Retry-After` header is included when available.
 
 ## 🎨 Features
 
